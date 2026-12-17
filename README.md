@@ -135,7 +135,7 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-The tag also sets the version shown in the app. To build on your own PC you need the .NET 8 SDK.
+The tag also sets the version shown in the app. To build on your own PC you need the .NET 10 SDK.
 
 ```
 build.cmd

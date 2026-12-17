@@ -1,5 +1,5 @@
 @echo off
-rem Builds a self-contained single-file DualAudio.exe into .\dist (needs the .NET 8 SDK).
+rem Builds a self-contained single-file DualAudio.exe into .\dist (needs the .NET 10 SDK).
 setlocal
 set RID=%1
 if "%RID%"=="" set RID=win-x64

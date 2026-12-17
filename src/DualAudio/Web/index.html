@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-glass="acrylic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DualAudio</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="wallpaper" id="wallpaper"></div>
+    <div class="tint"></div>
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="app">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><use href="#i-headphones"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">DualAudio</div>
+          <div class="brand-sub">Sound on every device</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist">
+        <button class="nav-item active" data-page="devices" role="tab">
+          <svg><use href="#i-bluetooth"/></svg><span>Devices</span>
+        </button>
+        <button class="nav-item" data-page="share" role="tab">
+          <svg><use href="#i-waves"/></svg><span>Listen together</span>
+        </button>
+        <button class="nav-item" data-page="apps" role="tab">
+          <svg><use href="#i-split"/></svg><span>App routing</span>
+        </button>
+        <button class="nav-item" data-page="settings" role="tab">
+          <svg><use href="#i-sliders"/></svg><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="mini glass">
+        <div class="mini-top">
+          <span class="dot" id="mini-dot"></span>
+          <span class="mini-title" id="mini-title">Not sharing</span>
+        </div>
+        <div class="mini-sub" id="mini-sub">Same sound on several devices</div>
+        <div class="meter small"><div class="meter-fill" id="mini-meter"></div></div>
+        <button class="btn primary block" id="mini-toggle">
+          <svg><use href="#i-play"/></svg><span>Start sharing</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ Pages ============ -->
+    <main class="content">
+
+      <!-- Devices -->
+      <section class="page active" id="page-devices">
+        <header class="page-head">
+          <div>
+            <h1>Bluetooth devices</h1>
+            <p>Connect two headphones or speakers — Windows can play to both at the same time.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" data-open="bluetooth"><svg><use href="#i-plus"/></svg><span>Pair new device</span></button>
+            <button class="btn icon ghost" data-action="refresh" title="Refresh"><svg><use href="#i-refresh"/></svg></button>
+          </div>
+        </header>
+
+        <div class="device-grid" id="bt-grid"></div>
+
+        <div class="empty glass hidden" id="bt-empty">
+          <div class="empty-icon"><svg><use href="#i-bluetooth"/></svg></div>
+          <h3>No paired audio devices yet</h3>
+          <p>Put your headphones or speaker in pairing mode, then add them in Windows Bluetooth settings. They'll appear here.</p>
+          <button class="btn primary" data-open="bluetooth"><svg><use href="#i-plus"/></svg><span>Pair a device</span></button>
+        </div>
+
+        <div class="hint glass" id="bt-next">
+          <div class="hint-icon"><svg><use href="#i-sparkle"/></svg></div>
+          <div class="hint-text" id="bt-next-text">Connect two devices, then share your sound to both.</div>
+          <button class="btn ghost" data-goto="share"><span>Listen together</span><svg><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <!-- Listen together -->
+      <section class="page" id="page-share">
+        <header class="page-head">
+          <div>
+            <h1>Listen together</h1>
+            <p>Play the same sound on several devices at once, kept in sync.</p>
+          </div>
+        </header>
+
+        <div class="hero glass">
+          <div class="hero-main">
+            <div class="label">Copy the sound of</div>
+            <div class="select" id="source-select"></div>
+            <div class="meter"><div class="meter-fill" id="source-meter"></div></div>
+            <div class="hero-foot">
+              <span class="muted" id="source-status">Choose the device Windows is playing to.</span>
+              <button class="link" id="make-default"><svg><use href="#i-star"/></svg>Make it the Windows default</button>
+            </div>
+          </div>
+          <div class="hero-power">
+            <button class="power" id="power" aria-label="Start sharing">
+              <span class="power-ring"></span>
+              <svg class="power-icon"><use href="#i-power"/></svg>
+            </button>
+            <div class="power-label" id="power-label">Start sharing</div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>Play it on</span>
+          <span class="muted" id="outputs-count"></span>
+        </div>
+        <div class="outputs" id="outputs"></div>
+
+        <div class="split-cards">
+          <details class="card glass advanced">
+            <summary>
+              <svg><use href="#i-gauge"/></svg>
+              <div><div class="card-title">Buffer</div><div class="muted">Raise it if you hear crackles</div></div>
+              <span class="pill" id="buffer-pill">60 ms</span>
+              <svg class="chev"><use href="#i-chevron"/></svg>
+            </summary>
+            <div class="adv-body">
+              <input type="range" class="slider" id="buffer" min="20" max="500" step="10" value="60">
+              <div class="scale"><span>Less delay</span><span>Fewer dropouts</span></div>
+            </div>
+          </details>
+          <div class="card glass tip">
+            <svg><use href="#i-info"/></svg>
+            <div>
+              <div class="card-title">Perfect sync tip</div>
+              <div class="muted">The source device plays directly, the copies a moment later. Copy from a free virtual cable (VB-CABLE) and tick <em>all</em> your devices so every one gets the same path. Use <b>Delay</b> to line devices up by ear.</div>
+              <button class="link" data-open="vbcable"><svg><use href="#i-external"/></svg>Get VB-CABLE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- App routing -->
+      <section class="page" id="page-apps">
+        <header class="page-head">
+          <div>
+            <h1>App routing</h1>
+            <p>Send each app to its own device. Windows remembers your choice.</p>
+          </div>
+          <div class="head-actions">
+            <label class="switch-inline"><input type="checkbox" id="show-all-apps"><span class="switch"></span>All apps</label>
+            <button class="btn icon ghost" id="apps-refresh" title="Refresh"><svg><use href="#i-refresh"/></svg></button>
+            <button class="btn ghost" id="apps-reset"><svg><use href="#i-undo"/></svg><span>Reset all</span></button>
+          </div>
+        </header>
+        <div class="app-list glass" id="app-list"></div>
+        <div class="empty glass hidden" id="apps-empty">
+          <div class="empty-icon"><svg><use href="#i-music"/></svg></div>
+          <h3>Nothing is playing</h3>
+          <p>Start some sound in an app, or switch on “All apps” to choose a device for any open app.</p>
+        </div>
+        <div class="footnote muted" id="apps-note">If an app keeps using its old device, pause and play again — some apps need a restart.</div>
+      </section>
+
+      <!-- Settings -->
+      <section class="page" id="page-settings">
+        <header class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p>Make DualAudio work the way you like.</p>
+          </div>
+        </header>
+
+        <div class="card glass list">
+          <div class="card-head">General</div>
+          <label class="row"><div><div class="row-title">Keep running when the window is closed</div><div class="muted">Sharing continues from the notification area.</div></div><input type="checkbox" data-option="closeToTray"><span class="switch"></span></label>
+          <label class="row"><div><div class="row-title">Start with Windows</div><div class="muted">Opens quietly in the notification area when you sign in.</div></div><input type="checkbox" data-option="startWithWindows"><span class="switch"></span></label>
+          <label class="row"><div><div class="row-title">Start sharing automatically</div><div class="muted">Resume “Listen together” as soon as DualAudio starts.</div></div><input type="checkbox" data-option="autoStart"><span class="switch"></span></label>
+          <label class="row"><div><div class="row-title">Show hands-free outputs</div><div class="muted">Bluetooth call audio — low quality, usually best hidden.</div></div><input type="checkbox" data-option="showHandsFree"><span class="switch"></span></label>
+        </div>
+
+        <div class="card glass list">
+          <div class="card-head">Appearance</div>
+          <div class="row">
+            <div><div class="row-title">Glass effect</div><div class="muted" id="glass-note">Acrylic shows a frosted view of what's behind the window.</div></div>
+            <div class="segmented" id="glass-mode">
+              <button data-glass="auto">Auto</button>
+              <button data-glass="acrylic">Acrylic</button>
+              <button data-glass="mica">Mica</button>
+              <button data-glass="solid">Solid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass list">
+          <div class="card-head">Windows shortcuts</div>
+          <button class="row link-row" data-open="bluetooth"><svg><use href="#i-bluetooth"/></svg><span>Bluetooth settings</span><svg class="ext"><use href="#i-external"/></svg></button>
+          <button class="row link-row" data-open="sound"><svg><use href="#i-volume"/></svg><span>Sound settings</span><svg class="ext"><use href="#i-external"/></svg></button>
+          <button class="row link-row" data-open="appVolume"><svg><use href="#i-split"/></svg><span>App volume and device preferences</span><svg class="ext"><use href="#i-external"/></svg></button>
+          <button class="row link-row" data-open="soundPanel"><svg><use href="#i-speaker"/></svg><span>Classic Sound control panel</span><svg class="ext"><use href="#i-external"/></svg></button>
+          <button class="row link-row" data-open="logs"><svg><use href="#i-file"/></svg><span>Open log folder</span><svg class="ext"><use href="#i-external"/></svg></button>
+        </div>
+
+        <div class="card glass list help">
+          <div class="card-head">Help</div>
+          <details class="faq"><summary>Hear the same sound on two Bluetooth devices<svg class="chev"><use href="#i-chevron"/></svg></summary>
+            <ol><li>On <b>Devices</b>, connect both headphones or speakers.</li>
+              <li>On <b>Listen together</b>, choose the device Windows plays to as the source (marked <i>Windows default</i>).</li>
+              <li>Switch on the other device(s) under <b>Play it on</b> and press the power button.</li>
+              <li>If one device plays earlier, raise its <b>Delay</b> until both match.</li></ol></details>
+          <details class="faq"><summary>Different apps on different devices<svg class="chev"><use href="#i-chevron"/></svg></summary>
+            <p>Open <b>App routing</b> and pick a device for each app. Combine both features: send an app to the source device of <i>Listen together</i> to hear it everywhere, and other apps to a single device.</p></details>
+          <details class="faq"><summary>Crackles, dropouts or “phone call” sound<svg class="chev"><use href="#i-chevron"/></svg></summary>
+            <p>Raise the <b>Buffer</b> to 100–150 ms and keep the devices near the PC — two Bluetooth devices share one radio. A “phone call” sound means an app opened the headset microphone; pick another microphone in Windows sound settings.</p></details>
+          <details class="faq"><summary>A device disconnects<svg class="chev"><use href="#i-chevron"/></svg></summary>
+            <p>DualAudio keeps trying and resumes on its own as soon as the device is back.</p></details>
+        </div>
+
+        <div class="about muted" id="about">DualAudio</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="popover glass" id="popover" role="listbox" hidden></div>
+  <div class="toasts" id="toasts"></div>
+
+  <!-- ============ Icons ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-accent" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6aa5ff"/><stop offset="1" stop-color="#a37bff"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.17-2.87L3 3M15 9l6-6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><path d="M4 9a2 2 0 0 1-2-2V5h6v2a2 2 0 0 1-2 2Z M3 5V3M7 5V3M19 15V6.5a3.5 3.5 0 0 0-7 0v11a3.5 3.5 0 0 1-7 0V9M17 21v-2M21 21v-2M22 19h-6v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9Z"/><path d="M19 3v4M17 5h4"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  </svg>
+
+  <script src="app.js"></script>
+</body>
+</html>

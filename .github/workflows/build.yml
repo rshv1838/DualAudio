@@ -1,0 +1,88 @@
+# Builds DualAudio on every push and pull request, and publishes a GitHub release with
+# ready-to-run zips when a version tag (for example v1.2.0) is pushed.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.rid }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, win-arm64]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        if: matrix.rid == 'win-x64'
+        run: dotnet test tests/DualAudio.Core.Tests -c Release
+
+      - name: Publish
+        run: |
+          version_arg=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version_arg="-p:Version=${GITHUB_REF_NAME#v}"
+          fi
+          dotnet publish src/DualAudio -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
+            $version_arg -o out/${{ matrix.rid }}
+          cp README.md out/${{ matrix.rid }}/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DualAudio-${{ matrix.rid }}
+          path: out/${{ matrix.rid }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Zip
+        run: |
+          for dir in artifacts/*/; do
+            name=$(basename "$dir")
+            (cd "$dir" && zip -9 -q "$GITHUB_WORKSPACE/$name.zip" ./*)
+          done
+          ls -la *.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" *.zip --repo "$GITHUB_REPOSITORY" \
+            --title "DualAudio ${GITHUB_REF_NAME#v}" --generate-notes \
+            --notes "Download **DualAudio-win-x64.zip** for most PCs, or **DualAudio-win-arm64.zip** for Windows on ARM. Unzip and run DualAudio.exe. The exe isn't code-signed, so Windows SmartScreen may warn you the first time: click **More info → Run anyway**."

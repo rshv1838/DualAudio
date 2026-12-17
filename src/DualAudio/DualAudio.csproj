@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyName>DualAudio</AssemblyName>
+    <RootNamespace>DualAudio</RootNamespace>
+    <Version>1.1.0</Version>
+    <Product>DualAudio</Product>
+    <!-- Don't copy the WebView2 package's API documentation (.xml) next to the exe. -->
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+    <Description>Play PC audio on two (or more) Bluetooth devices at once, and route apps to different outputs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="app.ico" LogicalName="DualAudio.app.ico" />
+    <EmbeddedResource Include="Web\index.html" LogicalName="DualAudio.Web.index.html" />
+    <EmbeddedResource Include="Web\app.css" LogicalName="DualAudio.Web.app.css" />
+    <EmbeddedResource Include="Web\app.js" LogicalName="DualAudio.Web.app.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <ProjectReference Include="..\DualAudio.Core\DualAudio.Core.csproj" />
+  </ItemGroup>
+  <!-- The WebView2 package always references its WPF control too; this WinForms app doesn't need it. -->
+  <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>

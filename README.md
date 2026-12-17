@@ -135,7 +135,8 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-The tag also sets the version shown in the app. To build on your own PC you need the .NET 10 SDK.
+Without git: open **Actions › Build › Run workflow**, type the version (for example `1.2.0`)
+and click **Run workflow**. Either way, the version also shows in the app. To build on your own PC you need the .NET 10 SDK.
 
 ```
 build.cmd
